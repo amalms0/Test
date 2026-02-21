@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RegenerateField · intelligent notes · crop‑specific + infinite observation engine</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-soft: #f2f8ff;
+      --card-white: #ffffff;
+      --border-lt: #c9dfef;
+      --text-deep: #194a5c;
+      --text-mid: #28697f;
+      --accent-deep: #147f72;
+      --accent-bright: #38a169;
+      --accent-gold: #d98c2e;
+      --accent-coral: #c9654f;
+      --shadow: 0 12px 24px -20px #1d5a70;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #e1eff9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      max-width: 1440px;
+      width: 100%;
+      background: var(--bg-soft);
+      border-radius: 60px;
+      padding: 32px;
+      box-shadow: 0 30px 44px -24px #1e5069;
+      border: 1px solid #b8d5eb;
+    }
+
+    /* header */
+    .head-flex {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .logomark {
+      background: white;
+      width: 80px;
+      height: 80px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #b0d0e8;
+    }
+    h1 {
+      color: #0a4352;
+      font-weight: 700;
+      font-size: 2.2rem;
+    }
+    .byline {
+      color: #3f778d;
+      font-size: 1rem;
+      border-left: 5px solid var(--accent-deep);
+      padding-left: 20px;
+    }
+
+    /* main grid */
+    .grid-duo {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 28px;
+    }
+
+    /* left input panel */
+    .input-card {
+      background: var(--card-white);
+      border-radius: 44px;
+      padding: 28px;
+      border: 1px solid var(--border-lt);
+      box-shadow: var(--shadow);
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+    .field label {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: #508097;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 14px 18px;
+      background: #f2faff;
+      border: 2px solid #d0e3f3;
+      border-radius: 50px;
+      font-size: 1rem;
+      color: #0b4355;
+      font-weight: 500;
+      outline: none;
+      transition: 0.1s;
+      font-family: inherit;
+    }
+    .field textarea {
+      border-radius: 28px;
+      resize: vertical;
+      min-height: 80px;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent-deep);
+      background: white;
+    }
+    .row2 {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn {
+      background: white;
+      border: 2px solid var(--accent-deep);
+      color: var(--accent-deep);
+      border-radius: 60px;
+      padding: 14px 24px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: 0.1s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-primary {
+      background: var(--accent-deep);
+      color: white;
+      border: none;
+      box-shadow: 0 10px 18px -14px #0e5f54;
+    }
+    .btn-secondary {
+      border-color: #bfd7ed;
+      color: #2d738b;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 28px 0 18px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .chip {
+      background: #e7f2fb;
+      border-radius: 60px;
+      padding: 8px 22px;
+      border: 1px solid #aac8e2;
+      color: #1c617a;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* right side: initially hidden */
+    .results-area {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* score row */
+    .kpi-row {
+      background: white;
+      border-radius: 50px;
+      padding: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border-lt);
+    }
+    .bigscore {
+      font-size: 4.5rem;
+      font-weight: 800;
+      color: var(--accent-deep);
+    }
+    .meter-long {
+      width: 220px;
+      height: 16px;
+      background: #d7e9f7;
+      border-radius: 40px;
+    }
+    .fill-long {
+      height: 100%;
+      background: linear-gradient(90deg, #147f72, #68b87c);
+      border-radius: 40px;
+    }
+
+    /* meter grid */
+    .meter-grid {
+      display: flex;
+      gap: 16px;
+    }
+    .meter-tile {
+      background: white;
+      border-radius: 30px;
+      padding: 18px;
+      flex: 1;
+      border: 1px solid #c3ddf3;
+      text-align: center;
+    }
+    .meter-tile .label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #457e99;
+    }
+    .meter-tile .value {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #175267;
+    }
+    .bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #d2e5f5;
+      border-radius: 20px;
+      margin: 10px 0 4px;
+    }
+    .bar-fill {
+      height: 10px;
+      background: #147f72;
+      border-radius: 20px;
+    }
+
+    /* flashcard area */
+    .flash-zone {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .flashcard {
+      background: white;
+      border-radius: 28px;
+      padding: 22px;
+      border-left: 16px solid;
+      box-shadow: 0 6px 16px #c0d7ec;
+      display: flex;
+      gap: 18px;
+      align-items: flex-start;
+    }
+    .flash-red { border-left-color: #c9654f; background: #fef5f2; }
+    .flash-amber { border-left-color: #d98c2e; background: #fff8eb; }
+    .flash-green { border-left-color: #38a169; background: #f2fcf1; }
+
+    .flash-icon {
+      background: white;
+      border-radius: 50%;
+      width: 56px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+    }
+    .flash-content {
+      flex: 1;
+    }
+    .flash-title {
+      font-weight: 800;
+      font-size: 1.3rem;
+      color: #124857;
+    }
+    .flash-desc {
+      color: #2b687f;
+      margin: 6px 0 8px;
+    }
+    .flash-prediction {
+      background: #e0f1fa;
+      border-radius: 40px;
+      padding: 6px 16px;
+      display: inline-block;
+      font-size: 0.9rem;
+    }
+
+    /* roadmap */
+    .roadmap-panel {
+      background: white;
+      border-radius: 44px;
+      padding: 26px;
+    }
+    .phase-wrapper {
+      display: flex;
+      gap: 18px;
+      margin: 18px 0 12px;
+      flex-wrap: wrap;
+    }
+    .phase {
+      background: #f1f9ff;
+      border-radius: 32px;
+      padding: 18px;
+      flex: 1 1 160px;
+      border: 1px solid #bdd6ec;
+    }
+    .phase h4 {
+      color: #14756b;
+      border-bottom: 2px dashed #aacae5;
+      padding-bottom: 8px;
+    }
+    .phase ul {
+      padding-left: 22px;
+      color: #21687c;
+    }
+    .footnote {
+      display: flex;
+      justify-content: space-between;
+      color: #56859f;
+      font-size: 0.75rem;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+<div class="app-container">
+  <div class="head-flex">
+    <div class="logomark">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#147f72" stroke-width="1.6">
+        <path d="M5 13c1-3 4-5 7-4 2 .5 3 2 4 3.5" stroke-linecap="round"/>
+        <circle cx="17" cy="7" r="2.2" fill="#bae1d4" stroke="#147f72"/>
+        <path d="M12 21c3-3 3.5-7 2-10.5C13 7 9.5 6 7 8" stroke-linecap="round"/>
+        <path d="M12 21c-3-3-5.5-3-7.5-1" stroke="#d98c2e"/>
+      </svg>
+    </div>
+    <div>
+      <h1>RegenerateField · infinite notes intelligence</h1>
+      <div class="byline">crop‑specific · understands any farmer wording — suggests from human observations</div>
+    </div>
+  </div>
+
+  <div class="grid-duo">
+    <!-- left inputs -->
+    <div class="input-card">
+      <div class="field">
+        <label>🌾 profile name</label>
+        <input type="text" id="profileName" value="north-plot">
+      </div>
+      <div class="row2">
+        <div class="field"><label>pH</label><input type="number" id="ph" step="0.1" value="5.4"></div>
+        <div class="field"><label>SOM %</label><input type="number" id="som" step="0.1" value="0.9"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>moisture %</label><input type="number" id="moist" value="16"></div>
+        <div class="field"><label>nitrate mg/L</label><input type="number" id="nitrate" value="22"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><label>temp °C</label><input type="number" id="temp" value="31"></div>
+        <div class="field"><label>crop</label>
+          <select id="crop">
+            <option value="paddy">paddy (rice)</option>
+            <option value="maize">maize</option>
+            <option value="vegetable">vegetable</option>
+            <option value="legume">legume</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>📝 farmer notes (any words, unlimited)</label>
+        <textarea id="notes" rows="3">only few earthworms seen, light yellow leaves, some spots on leaves, cracking soil, and water stands after rain for long time</textarea>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" id="analyzeBtn">🧠 analyze notes + crop</button>
+        <button class="btn btn-secondary" id="saveBtn">💾 save</button>
+        <button class="btn btn-secondary" id="clearBtn">clear</button>
+        <button class="btn btn-secondary" id="sampleBtn">sample</button>
+      </div>
+      <div><span style="color:#417f98;">📂 saved minds</span></div>
+      <div class="chip-list" id="profilesList"></div>
+    </div>
+
+    <!-- right results (hidden initially) -->
+    <div class="results-area" id="resultsArea">
+      <!-- big score + meter -->
+      <div class="kpi-row">
+        <div style="display:flex; align-items:center; gap:30px;">
+          <span class="bigscore" id="scoreDisplay">—</span><span>/100</span>
+          <div class="meter-long"><div class="fill-long" id="progFill" style="width:0%"></div></div>
+        </div>
+        <div><span style="background:#def0f5; padding:8px 28px; border-radius:60px;" id="alertMain">⏳</span></div>
+      </div>
+
+      <!-- meters for pH, SOM, moisture -->
+      <div class="meter-grid">
+        <div class="meter-tile"><span class="label">pH</span><div class="value" id="phVal">5.4</div><div class="bar-bg"><div class="bar-fill" id="phFill" style="width:45%"></div></div><span style="font-size:0.7rem;">acidic ↔ alkaline</span></div>
+        <div class="meter-tile"><span class="label">SOM %</span><div class="value" id="somVal">0.9</div><div class="bar-bg"><div class="bar-fill" id="somFill" style="width:22%"></div></div><span style="font-size:0.7rem;">target >2.5%</span></div>
+        <div class="meter-tile"><span class="label">moisture</span><div class="value" id="moistVal">16</div><div class="bar-bg"><div class="bar-fill" id="moistFill" style="width:35%"></div></div><span style="font-size:0.7rem;">ideal varies/crop</span></div>
+      </div>
+
+      <!-- flashcards from intelligent notes engine + crop data -->
+      <div class="flash-zone" id="flashcardsContainer"></div>
+
+      <!-- roadmap + explanation -->
+      <div class="roadmap-panel">
+        <div style="display:flex; justify-content:space-between;">
+          <strong style="color:#14756b;">🌿 intelligent phased roadmap</strong>
+          <button class="btn-secondary" id="printBtn" style="padding:6px 14px;">🖨️</button>
+        </div>
+        <div class="phase-wrapper" id="roadmapGrid"></div>
+        <ul id="explainList" style="background:#e3f2fc; border-radius:30px; padding:16px 24px; color:#245d75;"></ul>
+      </div>
+      <div class="footnote">
+        <span>🔎 infinite notes engine · any words → specific suggestions</span>
+        <span>⚡ crop-aware + scientific</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    // DOM elements
+    const profileName = document.getElementById('profileName');
+    const phInp = document.getElementById('ph');
+    const somInp = document.getElementById('som');
+    const moistInp = document.getElementById('moist');
+    const nitrateInp = document.getElementById('nitrate');
+    const tempInp = document.getElementById('temp');
+    const cropSelect = document.getElementById('crop');
+    const notesInp = document.getElementById('notes');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
+    const printBtn = document.getElementById('printBtn');
+
+    const resultsArea = document.getElementById('resultsArea');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const progFill = document.getElementById('progFill');
+    const alertMain = document.getElementById('alertMain');
+    const phVal = document.getElementById('phVal');
+    const somVal = document.getElementById('somVal');
+    const moistVal = document.getElementById('moistVal');
+    const phFill = document.getElementById('phFill');
+    const somFill = document.getElementById('somFill');
+    const moistFill = document.getElementById('moistFill');
+    const flashcardsContainer = document.getElementById('flashcardsContainer');
+    const roadmapGrid = document.getElementById('roadmapGrid');
+    const explainList = document.getElementById('explainList');
+    const profilesList = document.getElementById('profilesList');
+
+    const SAMPLE = {
+      name: 'north-plot',
+      ph: 5.4,
+      som: 0.9,
+      moist: 16,
+      nitrate: 22,
+      temp: 31,
+      crop: 'paddy',
+      notes: 'only few earthworms seen, light yellow leaves, some spots on leaves, cracking soil, and water stands after rain for long time'
+    };
+
+    function parseNum(v, def) { let f = parseFloat(v); return isNaN(f) ? def : f; }
+
+    // scientific score
+    function computeScore(inputs) {
+      let som = Math.min(10, Math.max(0, inputs.som));
+      let somScore = (som / 3.5) * 30; if (somScore > 30) somScore = 30;
+      let pH = inputs.ph;
+      let pHScore = 20 - Math.abs(6.4 - pH) * 7; pHScore = Math.min(20, Math.max(0, pHScore));
+      let idealMoist = (inputs.crop === 'paddy') ? 28 : (inputs.crop === 'maize' ? 24 : 22);
+      let moistScore = 15 - Math.abs(idealMoist - inputs.moist) * 0.6; moistScore = Math.min(15, Math.max(0, moistScore));
+      let nit = inputs.nitrate;
+      let nitScore = (nit <= 25) ? 20 : (nit <= 45 ? 12 : Math.max(0, 20 - (nit - 45) * 0.4));
+      let tempScore = 15 - Math.abs(25 - inputs.temp) * 0.7; tempScore = Math.min(15, Math.max(0, tempScore));
+      let total = somScore + pHScore + moistScore + nitScore + tempScore;
+      return { score: Math.min(100, Math.round(total)), breakdown: { som: Math.round(somScore), pH: Math.round(pHScore), moist: Math.round(moistScore) } };
+    }
+
+    // update meter visuals
+    function updateMeters(i) {
+      phVal.innerText = i.ph.toFixed(1);
+      somVal.innerText = i.som.toFixed(1);
+      moistVal.innerText = i.moist;
+      let phW = ((i.ph - 3) / 7) * 100; if (phW < 0) phW = 0; if (phW > 100) phW = 100; phFill.style.width = phW + '%';
+      let somW = (i.som / 6) * 100; if (somW > 100) somW = 100; somFill.style.width = somW + '%';
+      let moistW = (i.moist / 45) * 100; if (moistW > 100) moistW = 100; moistFill.style.width = moistW + '%';
+    }
+
+    // ---------- INTELLIGENT NOTES ENGINE ----------
+    // any farmer phrase → generates a flashcard
+    function extractObservations(noteText, crop) {
+      let obs = [];
+      let txt = noteText.toLowerCase();
+
+      // earthworms / biology
+      if (txt.includes('earthworm') || txt.includes('worm')) {
+        if (txt.includes('few') || txt.includes('no')) obs.push('low_earthworms');
+        else if (txt.includes('many')) obs.push('good_earthworms');
+        else obs.push('earthworm_mention');
+      }
+      // yellow leaves
+      if (txt.includes('yellow') || txt.includes('yellowing') || txt.includes('chlorosis')) obs.push('yellow_leaves');
+      // spots / lesions
+      if (txt.includes('spot') || txt.includes('lesion') || txt.includes('blight')) obs.push('leaf_spots');
+      // cracking soil
+      if (txt.includes('crack') || txt.includes('cracking') || txt.includes('hard')) obs.push('soil_cracking');
+      // waterlogging / standing water
+      if (txt.includes('water stand') || txt.includes('waterlog') || txt.includes('drain') || txt.includes('stagnant')) obs.push('waterlogging');
+      // dryness
+      if (txt.includes('dry') || txt.includes('drought') || txt.includes('wilting')) obs.push('dry_conditions');
+      // weed
+      if (txt.includes('weed') || txt.includes('grass')) obs.push('weed_pressure');
+      // growth
+      if (txt.includes('stunt') || txt.includes('slow growth')) obs.push('stunted');
+      // pest
+      if (txt.includes('pest') || txt.includes('insect') || txt.includes('caterpillar')) obs.push('pest_damage');
+      // fertilizer / manure
+      if (txt.includes('manure') || txt.includes('compost')) obs.push('organic_input');
+      if (txt.includes('chemical') || txt.includes('urea')) obs.push('chemical_used');
+
+      return obs;
+    }
+
+    // generate flashcards from observations + crop + soil data
+    function intelligentFlashcards(inputs) {
+      let cards = [];
+      let obs = extractObservations(inputs.notes, inputs.crop);
+      let crop = inputs.crop;
+
+      // --- numeric thresholds first ---
+      if (inputs.ph < 5.3) cards.push({ urg: 'high', title: '🔴 strongly acidic', desc: `pH ${inputs.ph} – lime 1.8t/ha (calcitic).`, pred: 'pH +0.4 in 4 months' });
+      else if (inputs.ph > 7.8) cards.push({ urg: 'med', title: '🟠 alkaline', desc: 'sulfur 250kg/ha + compost', pred: 'pH reduce 0.3' });
+
+      if (inputs.som < 1.0) cards.push({ urg: 'high', title: '🔴 extremely low SOM', desc: `SOM ${inputs.som}% – 10t compost + 1t biochar`, pred: '+0.4% SOM /year' });
+      else if (inputs.som < 2.0) cards.push({ urg: 'med', title: '🟠 moderate SOM', desc: 'apply 5t compost + green manure', pred: 'SOM +0.25%' });
+
+      // crop‑specific moisture
+      if (crop === 'paddy') {
+        if (inputs.moist < 20) cards.push({ urg: 'high', title: '🔴 paddy too dry', desc: 'irrigate to 25% + AWD', pred: 'avoid yield loss' });
+        else if (inputs.moist > 32) cards.push({ urg: 'med', title: '🟠 paddy overwater', desc: 'drain, apply AWD', pred: 'reduce methane' });
+      } else if (crop === 'maize') {
+        if (inputs.moist < 15) cards.push({ urg: 'high', title: '🔴 maize drought stress', desc: 'urgent drip irrigation, mulch', pred: 'yield +25%' });
+      } else if (crop === 'vegetable') {
+        if (inputs.moist < 18) cards.push({ urg: 'high', title: '🔴 vegetables thirsty', desc: 'irrigate immediately, straw mulch', pred: 'improve quality' });
+      } else if (crop === 'legume') {
+        if (inputs.moist < 12) cards.push({ urg: 'high', title: '🔴 legume moisture stress', desc: 'light irrigation & mulch', pred: 'nodulation improves' });
+      }
+
+      if (inputs.nitrate > 45) cards.push({ urg: 'high', title: '🔴 nitrate leaching', desc: 'stop N, sow mustard / catch crop', pred: 'reduce leaching 60%' });
+
+      // ------- INTELLIGENT OBSERVATION BASED (any words) -------
+      if (obs.includes('low_earthworms')) cards.push({ urg: 'med', title: '🟠 low soil life', desc: 'add compost tea, avoid chemical', pred: 'earthworms return in 2mo' });
+      if (obs.includes('yellow_leaves')) {
+        if (crop === 'paddy') cards.push({ urg: 'med', title: '🟠 N deficiency (yellow)', desc: 'apply urea 50kg/ha or foliar N', pred: 'green leaves in 1 week' });
+        else if (crop === 'maize') cards.push({ urg: 'med', title: '🟠 maize N deficit', desc: 'side-dress N or compost tea', pred: 'rapid greening' });
+        else cards.push({ urg: 'med', title: '🟠 possible N deficiency', desc: 'spray vermiwash / N-fixing', pred: 'recovery in 10d' });
+      }
+      if (obs.includes('leaf_spots')) cards.push({ urg: 'med', title: '🟠 fungal spots?', desc: 'neem spray + remove infected leaves', pred: 'reduce spread' });
+      if (obs.includes('soil_cracking')) cards.push({ urg: 'med', title: '🟠 soil cracking', desc: 'mulch heavily, increase OM', pred: 'improve structure' });
+      if (obs.includes('waterlogging')) {
+        if (crop === 'paddy') cards.push({ urg: 'med', title: '🟠 waterlogged paddy', desc: 'ensure drainage channels, AWD', pred: 'less CH4' });
+        else cards.push({ urg: 'high', title: '🔴 waterlogging risk', desc: 'dig shallow drains, raised beds', pred: 'save roots' });
+      }
+      if (obs.includes('dry_conditions')) cards.push({ urg: 'high', title: '🔴 drought stress', desc: 'drip irrigation + mulching', pred: 'yield protection' });
+      if (obs.includes('weed_pressure')) cards.push({ urg: 'low', title: '🟢 weed control', desc: 'mulch + hand weeding', pred: 'reduce competition' });
+      if (obs.includes('stunted')) cards.push({ urg: 'med', title: '🟠 stunted growth', desc: 'check N + soil aeration', pred: 'better growth' });
+      if (obs.includes('pest_damage')) cards.push({ urg: 'med', title: '🟠 pest observed', desc: 'apply neem / biocontrol', pred: 'pest down in 1 week' });
+
+      // fallback if none
+      if (cards.length === 0) cards.push({ urg: 'low', title: '🟢 field seems stable', desc: 'maintain organic practices', pred: 'keep monitoring' });
+
+      return cards.slice(0, 5); // max 5 cards
+    }
+
+    // roadmap dynamic
+    function dynamicRoadmap(inputs) {
+      let crop = inputs.crop;
+      let base = [
+        { phase: '0‑3 months (immediate)', acts: [] },
+        { phase: '3‑12 months (building)', acts: [] },
+        { phase: '1‑4 years (system)', acts: [] }
+      ];
+      // fill based on crop & notes
+      if (inputs.ph < 5.5) base[0].acts.push('apply lime 1.5t/ha');
+      if (inputs.som < 1.5) base[0].acts.push('add 5t compost');
+      if (inputs.moist < 18) base[0].acts.push('mulch with straw');
+      if (inputs.nitrate > 40) base[0].acts.push('sow catch crop');
+      let obs = extractObservations(inputs.notes, crop);
+      if (obs.includes('waterlogging')) base[0].acts.push('dig drainage channels');
+      if (obs.includes('yellow_leaves')) base[1].acts.push('apply N-fixing cover crop');
+      if (obs.includes('low_earthworms')) base[1].acts.push('add compost tea / avoid chems');
+      if (crop === 'paddy') base[1].acts.push('adopt AWD (alternate wet/dry)');
+      if (crop === 'maize') base[1].acts.push('rotate with legume');
+      if (crop === 'vegetable') base[1].acts.push('introduce flowering strips');
+      if (crop === 'legume') base[1].acts.push('inoculate with rhizobium');
+
+      base[2].acts.push('plant Gliricidia on bunds', 'annual SOM test', 'community composting');
+      // ensure no empty
+      base.forEach(b => { if (b.acts.length === 0) b.acts.push('monitor and plan'); });
+      return base;
+    }
+
+    function render() {
+      const inputs = {
+        name: profileName.value,
+        ph: parseNum(phInp.value, 6.2),
+        som: parseNum(somInp.value, 1.2),
+        moist: parseNum(moistInp.value, 20),
+        nitrate: parseNum(nitrateInp.value, 18),
+        temp: parseNum(tempInp.value, 26),
+        crop: cropSelect.value,
+        notes: notesInp.value
+      };
+
+      let sci = computeScore(inputs);
+      scoreDisplay.innerText = sci.score;
+      progFill.style.width = sci.score + '%';
+      updateMeters(inputs);
+
+      let cards = intelligentFlashcards(inputs);
+      flashcardsContainer.innerHTML = '';
+      cards.forEach(c => {
+        let cls = c.urg === 'high' ? 'flash-red' : (c.urg === 'med' ? 'flash-amber' : 'flash-green');
+        let em = c.urg === 'high' ? '🔴' : (c.urg === 'med' ? '🟠' : '🟢');
+        let cardDiv = document.createElement('div');
+        cardDiv.className = `flashcard ${cls}`;
+        cardDiv.innerHTML = `<div class="flash-icon">${em}</div><div class="flash-content"><div class="flash-title">${c.title}</div><div class="flash-desc">${c.desc}</div><span class="flash-prediction">🔮 ${c.pred || 'positive change expected'}</span></div>`;
+        flashcardsContainer.appendChild(cardDiv);
+      });
+
+      if (cards.some(c => c.urg === 'high')) alertMain.innerText = '🚨 urgent actions';
+      else if (cards.length) alertMain.innerText = '⚡ suggestions ready';
+      else alertMain.innerText = '✅ stable';
+
+      let roadmap = dynamicRoadmap(inputs);
+      roadmapGrid.innerHTML = roadmap.map(r => `<div class="phase"><h4>${r.phase}</h4><ul>${r.acts.map(a => `<li>${a}</li>`).join('')}</ul></div>`).join('');
+
+      explainList.innerHTML = `<li>🧠 notes analysed: ${inputs.notes}</li><li>📊 scores: pH ${sci.breakdown.pH}/20 · SOM ${sci.breakdown.som}/30 · moisture ${sci.breakdown.moist}/15</li>`;
+
+      resultsArea.style.display = 'flex';
+      localStorage.setItem('intelLast', JSON.stringify(inputs));
+    }
+
+    analyzeBtn.addEventListener('click', render);
+
+    sampleBtn.addEventListener('click', () => {
+      profileName.value = SAMPLE.name;
+      phInp.value = SAMPLE.ph;
+      somInp.value = SAMPLE.som;
+      moistInp.value = SAMPLE.moist;
+      nitrateInp.value = SAMPLE.nitrate;
+      tempInp.value = SAMPLE.temp;
+      cropSelect.value = SAMPLE.crop;
+      notesInp.value = SAMPLE.notes;
+      render();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      if (confirm('Clear all inputs?')) {
+        profileName.value = ''; phInp.value = ''; somInp.value = ''; moistInp.value = ''; nitrateInp.value = ''; tempInp.value = ''; notesInp.value = '';
+        cropSelect.value = 'paddy';
+        resultsArea.style.display = 'none';
+      }
+    });
+
+    saveBtn.addEventListener('click', () => {
+      let nm = profileName.value.trim() || prompt('Profile name', 'field');
+      if (!nm) return;
+      let p = {
+        name: nm,
+        ph: parseNum(phInp.value, 6.2),
+        som: parseNum(somInp.value, 1.2),
+        moist: parseNum(moistInp.value, 18),
+        nitrate: parseNum(nitrateInp.value, 15),
+        temp: parseNum(tempInp.value, 26),
+        crop: cropSelect.value,
+        notes: notesInp.value
+      };
+      localStorage.setItem('intel_' + nm, JSON.stringify(p));
+      refreshProfiles();
+    });
+
+    function refreshProfiles() {
+      profilesList.innerHTML = '';
+      Object.keys(localStorage).forEach(k => {
+        if (k.startsWith('intel_')) {
+          try {
+            let p = JSON.parse(localStorage.getItem(k));
+            let chip = document.createElement('span');
+            chip.className = 'chip';
+            chip.innerText = p.name;
+            chip.onclick = () => {
+              profileName.value = p.name;
+              phInp.value = p.ph;
+              somInp.value = p.som;
+              moistInp.value = p.moist;
+              nitrateInp.value = p.nitrate;
+              tempInp.value = p.temp;
+              cropSelect.value = p.crop || 'paddy';
+              notesInp.value = p.notes || '';
+            };
+            profilesList.appendChild(chip);
+          } catch (e) { }
+        }
+      });
+    }
+
+    printBtn.addEventListener('click', () => {
+      let w = window.open('', '_blank');
+      w.document.write(`<pre>${roadmapGrid.innerText}\n\nNotes: ${notesInp.value}</pre>`);
+    });
+
+    window.addEventListener('load', () => {
+      refreshProfiles();
+      let last = localStorage.getItem('intelLast');
+      if (last) {
+        try {
+          let d = JSON.parse(last);
+          profileName.value = d.name;
+          phInp.value = d.ph;
+          somInp.value = d.som;
+          moistInp.value = d.moist;
+          nitrateInp.value = d.nitrate;
+          tempInp.value = d.temp;
+          cropSelect.value = d.crop;
+          notesInp.value = d.notes;
+        } catch (e) { }
+      } else {
+        sampleBtn.click();
+      }
+      resultsArea.style.display = 'none';
+    });
+  })();
+</script>
+</body>
+</html>
